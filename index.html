@@ -361,6 +361,27 @@
     <button class="btn-d" onclick="showHome()">← رجوع للرئيسية</button>
     <h2 style="margin-top:12px">النشاطات الرياضية</h2>
 
+    <div id="sportAdminBox" class="box" style="display:none;border-style:dashed;border-color:var(--yellow)">
+  <h3 id="sportFormTitle" style="color:var(--yellow);margin:0 0 10px">إضافة نشاط رياضي جديد</h3>
+  <div class="row">
+    <input id="spTitleInput" placeholder="اسم النشاط (مثلاً: بطولة كرة القدم)">
+    <input id="spDateInput" placeholder="الموعد (مثلاً: الخميس 10 صباحاً أو قريباً)">
+    <input id="spRegInput" placeholder="طريقة التسجيل / ملاحظة">
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input id="spCaptionInput" placeholder="وصف إضافي أو إعلان...">
+    <input type="file" id="spFileInput" accept="image/*,.pdf">
+    <label class="check-row" style="justify-content:center">
+      <input type="checkbox" id="spFeaturedInput">
+      <span>عرض كنشاط قادم رئيسي</span>
+    </label>
+  </div>
+  <div class="bar" style="margin-top:10px;margin-bottom:0">
+    <button class="btn-g" onclick="saveSportEvent()">حفظ النشاط</button>
+    <button class="btn-d" onclick="resetSportForm()">إلغاء التعديل</button>
+  </div>
+</div>
+
     <div class="sport-hero">
       <strong style="color:var(--yellow);font-size:1.08rem">النشاط الرياضي القادم</strong>
       <div class="sport-meta">
@@ -470,7 +491,20 @@ SUBJECTS.forEach(s => {
   if(!DB.trackers[s]) DB.trackers[s] = defaultSubjectTracker();
 });
 if(!DB.news) DB.news = [];
-if(!DB.sports) DB.sports = { nextEvent: "بطولة القسم لكرة القدم", dateText: "قريباً", items: [] };
+if(!DB.sports) DB.sports = { nextEvent: "بطولة القسم لكرة القدم", dateText: "قريباً", items: [], events: [] };
+if(!Array.isArray(DB.sports.events)){
+  DB.sports.events = [{
+    id: "ev_init",
+    title: DB.sports.nextEvent || "بطولة القسم لكرة القدم",
+    dateText: DB.sports.dateText || "قريباً",
+    regNote: "عن طريق مسؤول وحدة النشاط الطلابي",
+    caption: "",
+    fileName: "",
+    mime: "",
+    dataUrl: "",
+    featured: true
+  }];
+}
 if(!DB.warnings) DB.warnings = { initial: [], final: [] };
 
 let isAdmin = false;
@@ -753,25 +787,151 @@ function renderNews(){
     : `<div style="color:var(--muted)">لا توجد أخبار منشورة حالياً.</div>`;
 }
 
-function renderSports(){
-  sportNameDisplay.textContent = DB.sports.nextEvent || "بطولة القسم لكرة القدم";
-  sportDateDisplay.textContent = DB.sports.dateText || "قريباً";
-  const items = DB.sports.items || [];
-  sportsList.innerHTML = items.length
-    ? items.map((it, i) => {
-        const isImg = (it.mime || "").startsWith("image/");
-        return `<div class="notice-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <strong>${it.caption}</strong>
-            ${isAdmin ? `<button class="btn-r" onclick="delSportItem(${i})">حذف</button>` : ""}
-          </div>
-          ${it.dataUrl && isImg ? `<img src="${it.dataUrl}" alt="${it.caption}" class="notice-img">` : ""}
-          ${it.dataUrl && !isImg ? `<a class="pdf-link" href="${it.dataUrl}" download="${it.fileName}">تحميل الملف (${it.fileName})</a>` : ""}
-        </div>`;
-      }).join("")
-    : `<div style="color:var(--muted)">لا توجد صور أو إعلانات إضافية للنشاطات الرياضية حالياً.</div>`;
+let editingSportIdx = null;
+
+function resetSportForm(){
+  editingSportIdx = null;
+  sportFormTitle.textContent = "إضافة نشاط رياضي جديد";
+  spTitleInput.value = "";
+  spDateInput.value = "";
+  spRegInput.value = "";
+  spCaptionInput.value = "";
+  spFileInput.value = "";
+  spFeaturedInput.checked = false;
 }
 
+function startEditSport(idx){
+  const ev = DB.sports.events[idx];
+  if(!ev) return;
+  editingSportIdx = idx;
+  sportFormTitle.textContent = "تعديل النشاط الرياضي";
+  spTitleInput.value = ev.title || "";
+  spDateInput.value = ev.dateText || "";
+  spRegInput.value = ev.regNote || "";
+  spCaptionInput.value = ev.caption || "";
+  spFileInput.value = "";
+  spFeaturedInput.checked = !!ev.featured;
+  sportAdminBox.scrollIntoView({ behavior: "smooth" });
+}
+
+function saveSportEvent(){
+  if(!isAdmin) return;
+  const title = spTitleInput.value.trim();
+  const dateText = spDateInput.value.trim() || "قريباً";
+  const regNote = spRegInput.value.trim() || "عن طريق مسؤول وحدة النشاط الطلابي";
+  const caption = spCaptionInput.value.trim();
+  const featured = spFeaturedInput.checked;
+  const file = spFileInput.files[0];
+
+  if(!title && !caption && !file) return alert("اكتب اسم النشاط أولاً");
+
+  const commitEvent = (fileData) => {
+    const existing = editingSportIdx !== null ? DB.sports.events[editingSportIdx] : null;
+    const record = {
+      id: existing ? existing.id : ("ev_" + Date.now()),
+      title: title || "نشاط رياضي",
+      dateText,
+      regNote,
+      caption,
+      fileName: fileData ? fileData.fileName : (existing ? existing.fileName : ""),
+      mime: fileData ? fileData.mime : (existing ? existing.mime : ""),
+      dataUrl: fileData ? fileData.dataUrl : (existing ? existing.dataUrl : ""),
+      featured
+    };
+
+    if(featured){
+      DB.sports.events.forEach(x => x.featured = false);
+      DB.sports.nextEvent = record.title;
+      DB.sports.dateText = record.dateText;
+    }
+
+    if(editingSportIdx !== null){
+      DB.sports.events[editingSportIdx] = record;
+    } else {
+      DB.sports.events.unshift(record);
+    }
+
+    resetSportForm();
+    saveDB("تم حفظ النشاط الرياضي");
+  };
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = ev => commitEvent({ fileName: file.name, mime: file.type, dataUrl: ev.target.result });
+    reader.readAsDataURL(file);
+  } else {
+    commitEvent(null);
+  }
+}
+
+function setFeaturedSport(idx){
+  if(!isAdmin) return;
+  DB.sports.events.forEach((x, i) => x.featured = (i === idx));
+  const ev = DB.sports.events[idx];
+  if(ev){
+    DB.sports.nextEvent = ev.title;
+    DB.sports.dateText = ev.dateText;
+  }
+  saveDB();
+}
+
+function deleteSportEvent(idx){
+  if(!isAdmin) return;
+  if(!confirm("هل تريد حذف هذا النشاط الرياضي؟")) return;
+  DB.sports.events.splice(idx, 1);
+  if(editingSportIdx === idx) resetSportForm();
+  saveDB();
+}
+
+function renderSports(){
+  sportAdminBox.style.display = isAdmin ? "block" : "none";
+  const events = DB.sports.events || [];
+  const hero = events.find(e => e.featured) || events[0];
+
+  sportNameDisplay.textContent = hero ? hero.title : (DB.sports.nextEvent || "لا يوجد نشاط محدد");
+  sportDateDisplay.textContent = hero ? hero.dateText : (DB.sports.dateText || "قريباً");
+
+  const cardsHtml = events.length ? events.map((ev, i) => {
+    const isImg = (ev.mime || "").startsWith("image/");
+    return `
+      <div class="notice-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+          <div>
+            <strong>${ev.title}</strong>
+            ${ev.featured ? `<span class="badge b-workshop">القادم</span>` : ""}
+            <div style="color:var(--muted);font-size:0.88rem;margin-top:4px">
+              الموعد: ${ev.dateText || "—"} • التسجيل: ${ev.regNote || "—"}
+            </div>
+          </div>
+          ${isAdmin ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-y" style="padding:5px 10px;font-size:0.82rem" onclick="setFeaturedSport(${i})">تعيين كقادم</button>
+              <button class="btn-d" style="padding:5px 10px;font-size:0.82rem" onclick="startEditSport(${i})">تعديل</button>
+              <button class="btn-r" onclick="deleteSportEvent(${i})">حذف</button>
+            </div>
+          ` : ""}
+        </div>
+        ${ev.caption ? `<div style="margin-top:8px;line-height:1.6">${ev.caption}</div>` : ""}
+        ${ev.dataUrl && isImg ? `<img src="${ev.dataUrl}" alt="${ev.title}" class="notice-img">` : ""}
+        ${ev.dataUrl && !isImg ? `<a class="pdf-link" href="${ev.dataUrl}" download="${ev.fileName}">تحميل الملف (${ev.fileName})</a>` : ""}
+      </div>
+    `;
+  }).join("") : `<div style="color:var(--muted)">لا توجد نشاطات رياضية مضافة حالياً.</div>`;
+
+  const legacyItems = (DB.sports.items || []).map((it, i) => {
+    const isImg = (it.mime || "").startsWith("image/");
+    return `<div class="notice-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong>${it.caption}</strong>
+        ${isAdmin ? `<button class="btn-r" onclick="delSportItem(${i})">حذف</button>` : ""}
+      </div>
+      ${it.dataUrl && isImg ? `<img src="${it.dataUrl}" alt="${it.caption}" class="notice-img">` : ""}
+      ${it.dataUrl && !isImg ? `<a class="pdf-link" href="${it.dataUrl}" download="${it.fileName}">تحميل الملف (${it.fileName})</a>` : ""}
+    </div>`;
+  }).join("");
+
+  sportsList.innerHTML = cardsHtml + legacyItems;
+}
 function renderWarnings(){
   btnWarnInitial.classList.toggle("active", currentWarningTab === "initial");
   btnWarnFinal.classList.toggle("active", currentWarningTab === "final");
