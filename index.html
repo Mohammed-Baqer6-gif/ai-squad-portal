@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كلية علوم الحاسوب / قسم الذكاء الاصطناعي / المرحلة الثالثة</title>
+<style>
+  :root{
+    --bg:#090d16;
+    --bg2:#0f172a;
+    --card:#111827;
+    --card2:#162032;
+    --border:#26354d;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --green:#22c55e;
+    --yellow:#facc15;
+    --danger:#ef4444;
+  }
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
+  body{
+    margin:0;
+    color:var(--text);
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 12%, rgba(34,197,94,0.14), transparent 40%),
+      radial-gradient(circle at 86% 18%, rgba(250,204,21,0.12), transparent 38%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+
+  header{
+    background:linear-gradient(135deg, #0b1324 0%, #111d33 60%, #14261f 100%);
+    color:#fff;
+    padding:22px 18px;
+    border-bottom:3px solid var(--green);
+    box-shadow:0 10px 28px rgba(0,0,0,0.45);
+  }
+  header h1{margin:0;font-size:1.42rem;color:var(--yellow)}
+  header .sub{margin-top:6px;color:#cbd5e1;font-size:0.94rem}
+
+  .wrap{max-width:1120px;margin:auto;padding:18px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  button{
+    cursor:pointer;border:0;border-radius:12px;padding:10px 16px;
+    font-weight:700;transition:transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+  .btn-g{background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16}
+  .btn-y{background:linear-gradient(135deg,#facc15,#eab308);color:#1c1917}
+  .btn-d{background:#1e293b;color:#f8fafc;border:1px solid var(--border)}
+  .btn-r{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);padding:5px 10px;font-size:0.82rem}
+
+  .box{
+    background:rgba(17,24,39,0.92);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.28);
+  }
+  .box h2{
+    margin:0 0 14px;color:#fff;font-size:1.14rem;
+    display:flex;align-items:center;gap:8px;
+  }
+  .box h2::before{
+    content:"";width:6px;height:22px;border-radius:99px;
+    background:linear-gradient(180deg,var(--green),var(--yellow));display:inline-block;
+  }
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .week-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .day-card{
+    background:var(--card2);
+    border:1px solid rgba(250,204,21,0.32);
+    border-top:4px solid var(--yellow);
+    border-radius:14px;padding:12px;min-height:115px;
+  }
+  .day-card h3{margin:0 0 8px;color:var(--yellow);font-size:1rem;text-align:center}
+  .day-item{
+    font-size:0.9rem;background:#0b1220;border:1px solid #26354d;
+    padding:7px 8px;border-radius:10px;margin-bottom:6px;
+    display:flex;justify-content:space-between;align-items:center;gap:6px;
+  }
+  .p-tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:0.78rem;font-weight:700;margin-left:4px}
+  .p-quiz{background:rgba(250,204,21,0.2);color:#fde047}
+  .p-mid{background:rgba(239,68,68,0.22);color:#fca5a5}
+  .p-hw{background:rgba(34,197,94,0.2);color:#86efac}
+  .p-rep{background:rgba(148,163,184,0.22);color:#e2e8f0}
+
+  .subj{
+    background:var(--card2);
+    border:1px solid rgba(34,197,94,0.28);
+    border-top:4px solid var(--green);
+    border-radius:15px;padding:14px;
+  }
+  .subj h3{margin:0 0 10px;color:#fff;font-size:1.05rem}
+  .sec-btn{
+    display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;
+    background:#0b1220;color:var(--yellow);
+    border:1px solid rgba(250,204,21,0.35);margin:5px 0;padding:10px 12px;border-radius:10px;
+  }
+  .pdf-link{
+    display:inline-block;margin-top:8px;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:#052e16;text-decoration:none;padding:7px 14px;border-radius:10px;font-size:.9rem;font-weight:700;
+  }
+
+  /* بطاقات الأخبار */
+  .news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .news-card{
+    background:#0b1220;border:1px solid var(--border);border-top:4px solid var(--green);
+    border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 8px 20px rgba(0,0,0,0.28);
+  }
+  .news-img{
+    width:100%;height:220px;object-fit:cover;display:block;
+    background:#111827;border-bottom:1px solid var(--border);
+  }
+  .news-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .news-desc{color:var(--text);font-size:0.96rem;line-height:1.6;white-space:pre-line}
+  .news-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    margin-top:auto;padding-top:8px;border-top:1px solid var(--border);
+    color:var(--muted);font-size:0.82rem;
+  }
+
+  .sport-hero{
+    background:linear-gradient(135deg, rgba(34,197,94,0.16), rgba(250,204,21,0.12));
+    border:1px solid rgba(34,197,94,0.45);
+    border-radius:16px;padding:16px;margin-bottom:14px;
+  }
+  .sport-meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;
+  }
+  .meta-box{
+    background:#0b1220;border:1px solid var(--border);border-radius:12px;padding:12px;
+  }
+  .meta-label{font-size:0.82rem;color:var(--muted)}
+  .meta-val{font-size:1rem;font-weight:700;color:var(--yellow);margin-top:4px}
+
+  .choice-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px;
+  }
+  .choice-btn{
+    padding:18px;border-radius:14px;font-size:1.05rem;text-align:center;
+    border:2px solid var(--border);
+  }
+  .choice-btn.active{border-color:var(--yellow);box-shadow:0 0 0 2px rgba(250,204,21,0.25)}
+
+  .notice-card{
+    background:#0b1220;border:1px solid var(--border);border-right:4px solid var(--yellow);
+    border-radius:14px;padding:14px;margin-bottom:12px;
+  }
+  .notice-img{max-width:100%;max-height:520px;border-radius:12px;border:1px solid var(--border);display:block;margin-top:10px}
+
+  .ann-list{display:flex;flex-direction:column;gap:8px}
+  .plan-item{
+    background:#0b1220;
+    border:1px solid rgba(34,197,94,0.28);
+    border-radius:12px;padding:11px 13px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:0.78rem;font-weight:700;margin-left:6px}
+  .b-workshop{background:rgba(34,197,94,0.2);color:#86efac}
+  .b-seminar{background:rgba(250,204,21,0.22);color:#fde047}
+  .b-comp{background:rgba(56,189,248,0.2);color:#7dd3fc}
+  .b-trip{background:rgba(168,85,247,0.22);color:#d8b4fe}
+  .b-sport{background:rgba(249,115,22,0.22);color:#fdba74}
+  .b-urgent{background:rgba(239,68,68,0.22);color:#fca5a5}
+  .b-general{background:rgba(148,163,184,0.22);color:#e2e8f0}
+
+  .tracker-bar{
+    background:#0b1220;
+    border:1px solid rgba(34,197,94,0.3);
+    border-radius:16px;padding:14px;margin-bottom:16px;
+  }
+  .tracker-head{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+  }
+  .tracker-head strong{color:var(--yellow);font-size:1.05rem}
+  .tracker-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .t-card{
+    background:#111827;border:1px solid var(--border);border-radius:12px;
+    padding:10px 12px;min-width:145px;flex:1 1 145px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  }
+  .t-label{font-size:0.86rem;font-weight:700;color:#e2e8f0}
+  .status-pill{display:inline-block;padding:4px 9px;border-radius:99px;font-size:0.8rem;font-weight:700;text-align:center}
+  .st-done{background:rgba(34,197,94,0.2);color:#86efac}
+  .st-pending{background:rgba(239,68,68,0.2);color:#fca5a5}
+  .check-row{display:flex;align-items:center;gap:7px;font-size:0.88rem;font-weight:700;color:#f1f5f9}
+  .check-row input[type="checkbox"]{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--green)}
+
+  .schedule-img{max-width:100%;height:auto;border-radius:14px;border:2px solid var(--border);display:block;margin:auto}
+  .admin{
+    display:none;
+    background:#111a24;
+    border:2px dashed var(--yellow);
+  }
+  input,select,textarea{
+    padding:9px 10px;border:1px solid var(--border);border-radius:10px;
+    margin:4px 0;width:100%;background:#090d16;color:var(--text);
+  }
+  hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;align-items:center}
+  .file-preview-img{max-width:100%;max-height:360px;border-radius:12px;margin-top:10px;border:1px solid var(--border);display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0">
+    <h1>كلية علوم الحاسوب / قسم الذكاء الاصطناعي / المرحلة الثالثة</h1>
+    <div class="sub">تبليغات وفعاليات • جدول أسبوعي • خطة الأسبوع • ملازم وواجبات</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <button class="btn-g" onclick="showHome()">الرئيسية</button>
+    <button class="btn-g" onclick="openNews()">الأخبار</button>
+    <button class="btn-y" onclick="openSports()">النشاطات الرياضية</button>
+    <button class="btn-y" onclick="openWarnings()">إنذارات الغياب</button>
+    <button class="btn-d" onclick="toggleAdmin()">وضع الإدارة (تعديل)</button>
+  </div>
+
+  <div id="adminPanel" class="box admin">
+    <h2>لوحة الإدارة (لك فقط)</h2>
+
+    <strong>1. إضافة خبر جديد (صورة + وصف تحتها):</strong>
+    <div class="row">
+      <input type="file" id="newsFileInput" accept="image/*">
+      <input id="newsUrlInput" placeholder="أو رابط صورة الخبر...">
+      <button class="btn-g" onclick="addNews()">إضافة خبر</button>
+    </div>
+    <textarea id="newsDescInput" rows="2" placeholder="اكتب وصف الخبر الذي سيظهر تحت الصورة..."></textarea>
+    <hr>
+
+    <strong>2. إضافة تبليغ يومي / فعالية:</strong>
+    <div class="row">
+      <select id="annType">
+        <option value="عام">تبليغ عام</option>
+        <option value="ورشة">ورشة عمل</option>
+        <option value="ندوة">ندوة</option>
+        <option value="مسابقة برمجية">مسابقة برمجية</option>
+        <option value="سفرة علمية">سفرة علمية</option>
+        <option value="نشاط رياضي">نشاط رياضي</option>
+        <option value="عاجل">عاجل</option>
+      </select>
+      <input id="annText" placeholder="اكتب نص التبليغ أو تفاصيل الفعالية...">
+      <button class="btn-g" onclick="addAnn()">إضافة</button>
+    </div>
+    <hr>
+
+    <strong>3. إضافة لخطة الأسبوع (5 أيام):</strong>
+    <div class="row">
+      <select id="planDay">
+        <option>الأحد</option>
+        <option>الإثنين</option>
+        <option>الثلاثاء</option>
+        <option>الأربعاء</option>
+        <option>الخميس</option>
+      </select>
+      <select id="planType">
+        <option>امتحان كوز</option>
+        <option>امتحان مد</option>
+        <option>تسليم واجب</option>
+        <option>تسليم تقرير</option>
+      </select>
+      <select id="planSubj" onchange="togglePlanCustomInput()"></select>
+      <input id="planSubjCustom" style="display:none" placeholder="اكتب اسم المادة أو الملاحظة...">
+      <button class="btn-y" onclick="addPlan()">إضافة لليوم</button>
+    </div>
+    <hr>
+
+    <strong>4. صورة الجدول الأسبوعي:</strong>
+    <div class="row">
+      <input type="file" id="schedFile" accept="image/*" onchange="uploadSchedImg(event)">
+      <input id="schedUrl" placeholder="أو ضع رابط صورة الجدول هنا...">
+      <button class="btn-g" onclick="saveSchedUrl()">حفظ رابط الصورة</button>
+      <button class="btn-r" onclick="clearSchedImg()">حذف الصورة</button>
+    </div>
+    <hr>
+
+    <strong>5. تحديث النشاط الرياضي القادم وموعده + إضافة صورة/إعلان رياضي:</strong>
+    <div class="row">
+      <input id="sportNameInput" placeholder="اسم النشاط الرياضي القادم...">
+      <input id="sportDateInput" placeholder="موعد الحدث (تاريخ معين أو قريباً)...">
+      <button class="btn-y" onclick="saveSportInfo()">حفظ النشاط والموعد</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="sportCaptionInput" placeholder="ملاحظة أو عنوان للصورة الرياضية...">
+      <input type="file" id="sportFileInput" accept="image/*,.pdf">
+      <button class="btn-g" onclick="addSportItem()">إضافة مرفق رياضي</button>
+    </div>
+    <hr>
+
+    <strong>6. إضافة صور إنذارات الغياب (أولي / نهائي):</strong>
+    <div class="row">
+      <select id="warnTypeSelect">
+        <option value="initial">إنذار أولي</option>
+        <option value="final">إنذار نهائي</option>
+      </select>
+      <input id="warnCaptionInput" placeholder="اسم الطالب أو ملاحظة الإنذار...">
+      <input type="file" id="warnFileInput" accept="image/*,.pdf">
+      <button class="btn-y" onclick="addWarningItem()">إضافة صورة الإنذار</button>
+    </div>
+    <hr>
+
+    <strong>7. ملفات المواد (النظري والعملي بالرابط — الواجبات والتقرير برفع ملف/صورة من الكمبيوتر):</strong>
+    <div class="row">
+      <select id="pdfSubj"></select>
+      <select id="pdfSec" onchange="toggleMaterialInput()">
+        <option value="ملف المادة النظري">ملف المادة النظري (رابط الكلية)</option>
+        <option value="ملف المادة العملي">ملف المادة العملي (رابط الكلية)</option>
+        <option value="ملف الواجبات المطلوبة">ملف الواجبات المطلوبة (رفع من الكمبيوتر)</option>
+        <option value="ملف التقرير">ملف التقرير (رفع من الكمبيوتر)</option>
+      </select>
+
+      <div id="linkInputBox">
+        <input id="pdfUrl" placeholder="رابط المادة في موقع الكلية أو Google Drive...">
+      </div>
+
+      <div id="uploadInputBox" style="display:none">
+        <input type="file" id="matFile" accept=".pdf,image/*,.doc,.docx">
+      </div>
+
+      <button class="btn-g" onclick="saveMaterial()">حفظ</button>
+      <button class="btn-r" onclick="clearMaterial()">حذف المرفق</button>
+    </div>
+  </div>
+
+  <div id="homeView">
+    <div class="box">
+      <h2 id="annTitle">التبليغات اليومية والورش والندوات والنشاطات</h2>
+      <div id="annList" class="ann-list"></div>
+    </div>
+
+    <div class="box">
+      <h2>خطة الأسبوع (5 أيام)</h2>
+      <div id="planGrid" class="week-grid"></div>
+    </div>
+
+    <div class="box">
+      <h2>الجدول الأسبوعي</h2>
+      <div id="weekImgBox" style="text-align:center;color:var(--muted)"></div>
+    </div>
+
+    <div class="box">
+      <h2>المواد الدراسية (6 مواد)</h2>
+      <div id="subjectsGrid" class="grid"></div>
+    </div>
+  </div>
+
+  <div id="newsView" class="box" style="display:none">
+    <button class="btn-d" onclick="showHome()">← رجوع للرئيسية</button>
+    <h2 id="newsPageTitle" style="margin-top:12px">الأخبار</h2>
+    <div id="newsList" class="news-grid"></div>
+  </div>
+
+  <div id="sportsView" class="box" style="display:none">
+    <button class="btn-d" onclick="showHome()">← رجوع للرئيسية</button>
+    <h2 style="margin-top:12px">النشاطات الرياضية</h2>
+
+    <div class="sport-hero">
+      <strong style="color:var(--yellow);font-size:1.08rem">النشاط الرياضي القادم</strong>
+      <div class="sport-meta">
+        <div class="meta-box">
+          <div class="meta-label">النشاط</div>
+          <div id="sportNameDisplay" class="meta-val">بطولة القسم لكرة القدم</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">موعد الحدث</div>
+          <div id="sportDateDisplay" class="meta-val">قريباً</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">كيفية التسجيل</div>
+          <div class="meta-val" style="color:#86efac">عن طريق مسؤول وحدة النشاط الطلابي</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sportsList"></div>
+  </div>
+
+  <div id="warningsView" class="box" style="display:none">
+    <button class="btn-d" onclick="showHome()">← رجوع للرئيسية</button>
+    <h2 style="margin-top:12px">إنذارات الغياب</h2>
+
+    <div class="choice-grid">
+      <button id="btnWarnInitial" class="btn-y choice-btn active" onclick="selectWarningTab('initial')">إنذار أولي</button>
+      <button id="btnWarnFinal" class="btn-g choice-btn" onclick="selectWarningTab('final')">إنذار نهائي</button>
+    </div>
+
+    <h3 id="warnTabTitle" style="color:var(--yellow);margin:0 0 12px">صور الإنذار الأولي</h3>
+    <div id="warningsList"></div>
+  </div>
+
+  <div id="subjectView" class="box" style="display:none">
+    <button class="btn-d" onclick="showHome()">← رجوع للرئيسية</button>
+    <h2 id="subTitle" style="margin-top:12px"></h2>
+
+    <div class="tracker-bar">
+      <div class="tracker-head">
+        <strong>شريط متابعة الكوزات والواجبات والتقرير والمد</strong>
+        <button id="addQuizBtn" class="btn-y" style="display:none;padding:7px 12px;font-size:0.85rem" onclick="addExtraQuiz()">+ إضافة كوز إضافي</button>
+      </div>
+      <div id="trackerStrip" class="tracker-strip"></div>
+    </div>
+
+    <div id="sectionsList"></div>
+  </div>
+</div>
+
+<script>
+const PIN = "2026";
+const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+const SUBJECTS = [
+  "برمجة مواقع",
+  "انظمة خبيرة",
+  "تصميم المترجمات",
+  "الخوارزميات وتعقيدها",
+  "بحوث العمليات",
+  "اللغة العربية"
+];
+const SECTIONS = [
+  "ملف المادة النظري",
+  "ملف المادة العملي",
+  "ملف الواجبات المطلوبة",
+  "ملف التقرير"
+];
+
+function defaultSubjectTracker(){
+  return {
+    quizzes: [
+      { name: "الكوز الأول", done: false },
+      { name: "الكوز الثاني", done: false },
+      { name: "الكوز الثالث", done: false }
+    ],
+    assignments: [false, false, false, false, false],
+    reportDone: false,
+    midtermDone: false
+  };
+}
+
+let DB = JSON.parse(localStorage.getItem("ai_squad_db_v9") || "null") || {
+  ann: [{type:"عام", text:"أهلاً بكم في بوابة كلية علوم الحاسوب / قسم الذكاء الاصطناعي / المرحلة الثالثة."}],
+  news: [],
+  plan: {
+    "الأحد": [{type:"امتحان كوز", text:"الخوارزميات وتعقيدها"}],
+    "الإثنين": [],
+    "الثلاثاء": [],
+    "الأربعاء": [],
+    "الخميس": []
+  },
+  schedImg: "",
+  materials: {},
+  trackers: {},
+  sports: {
+    nextEvent: "بطولة القسم لكرة القدم",
+    dateText: "قريباً",
+    items: []
+  },
+  warnings: {
+    initial: [],
+    final: []
+  }
+};
+
+SUBJECTS.forEach(s => {
+  if(!DB.trackers[s]) DB.trackers[s] = defaultSubjectTracker();
+});
+if(!DB.news) DB.news = [];
+if(!DB.sports) DB.sports = { nextEvent: "بطولة القسم لكرة القدم", dateText: "قريباً", items: [] };
+if(!DB.warnings) DB.warnings = { initial: [], final: [] };
+
+let isAdmin = false;
+let currentView = "home";
+let currentWarningTab = "initial";
+let currentSubject = null;
+
+function saveDB(msg){
+  try {
+    localStorage.setItem("ai_squad_db_v9", JSON.stringify(DB));
+    render();
+    if(msg) alert(msg);
+  } catch(e) {
+    alert("حجم الملف أو الصورة كبير جداً على التخزين المحلي للمتصفح.");
+  }
+}
+
+function togglePlanCustomInput(){
+  const isCustom = planSubj.value === "__custom__";
+  planSubjCustom.style.display = isCustom ? "block" : "none";
+}
+
+function toggleMaterialInput(){
+  const sec = pdfSec.value;
+  const isUpload = (sec === "ملف الواجبات المطلوبة" || sec === "ملف التقرير");
+  linkInputBox.style.display = isUpload ? "none" : "block";
+  uploadInputBox.style.display = isUpload ? "block" : "none";
+}
+
+function toggleAdmin(){
+  if(!isAdmin){
+    const p = prompt("أدخل رمز الإدارة:");
+    if(p !== PIN) return alert("الرمز غير صحيح");
+    isAdmin = true;
+  } else {
+    isAdmin = false;
+  }
+  document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
+  render();
+}
+
+function addNews(){
+  const desc = newsDescInput.value.trim();
+  const url = newsUrlInput.value.trim();
+  const file = newsFileInput.files[0];
+  if(!desc && !url && !file) return alert("أضف صورة أو وصفاً للخبر أولاً");
+
+  const dateStr = new Date().toLocaleDateString("ar-IQ");
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      DB.news.unshift({ img: ev.target.result, desc: desc || "خبر جديد", date: dateStr });
+      newsFileInput.value = "";
+      newsUrlInput.value = "";
+      newsDescInput.value = "";
+      saveDB("تمت إضافة الخبر بنجاح");
+    };
+    reader.readAsDataURL(file);
+  } else {
+    DB.news.unshift({ img: url, desc: desc || "خبر جديد", date: dateStr });
+    newsUrlInput.value = "";
+    newsDescInput.value = "";
+    saveDB("تمت إضافة الخبر بنجاح");
+  }
+}
+
+function delNews(idx){
+  DB.news.splice(idx, 1);
+  saveDB();
+}
+
+function saveSportInfo(){
+  const name = sportNameInput.value.trim();
+  const date = sportDateInput.value.trim();
+  if(name) DB.sports.nextEvent = name;
+  if(date) DB.sports.dateText = date;
+  sportNameInput.value = "";
+  sportDateInput.value = "";
+  saveDB("تم تحديث بيانات النشاط الرياضي القادم");
+}
+
+function addSportItem(){
+  const caption = sportCaptionInput.value.trim();
+  const file = sportFileInput.files[0];
+  if(!caption && !file) return alert("اكتب ملاحظة أو اختر صورة/ملف");
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      DB.sports.items.unshift({
+        caption: caption || file.name,
+        fileName: file.name,
+        mime: file.type,
+        dataUrl: ev.target.result
+      });
+      sportCaptionInput.value = "";
+      sportFileInput.value = "";
+      saveDB("تمت إضافة المرفق الرياضي");
+    };
+    reader.readAsDataURL(file);
+  } else {
+    DB.sports.items.unshift({ caption, fileName: "", mime: "", dataUrl: "" });
+    sportCaptionInput.value = "";
+    saveDB("تمت إضافة الملاحظة الرياضية");
+  }
+}
+
+function delSportItem(idx){
+  DB.sports.items.splice(idx, 1);
+  saveDB();
+}
+
+function addWarningItem(){
+  const type = warnTypeSelect.value;
+  const caption = warnCaptionInput.value.trim();
+  const file = warnFileInput.files[0];
+  if(!caption && !file) return alert("اكتب ملاحظة أو اختر صورة الإنذار");
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      DB.warnings[type].unshift({
+        caption: caption || file.name,
+        fileName: file.name,
+        mime: file.type,
+        dataUrl: ev.target.result
+      });
+      warnCaptionInput.value = "";
+      warnFileInput.value = "";
+      saveDB("تمت إضافة صورة الإنذار");
+    };
+    reader.readAsDataURL(file);
+  } else {
+    DB.warnings[type].unshift({ caption, fileName: "", mime: "", dataUrl: "" });
+    warnCaptionInput.value = "";
+    saveDB("تمت إضافة الإنذار");
+  }
+}
+
+function delWarningItem(type, idx){
+  DB.warnings[type].splice(idx, 1);
+  saveDB();
+}
+
+function addAnn(){
+  const v = annText.value.trim(); if(!v) return;
+  DB.ann.unshift({type: annType.value, text: v});
+  annText.value = ""; saveDB();
+}
+function delAnn(i){ DB.ann.splice(i,1); saveDB(); }
+
+function addPlan(){
+  const d = planDay.value, t = planType.value;
+  const txt = planSubj.value === "__custom__" ? planSubjCustom.value.trim() : planSubj.value;
+  if(!txt) return alert("اختر المادة أو اكتب التفاصيل أولاً");
+  if(!DB.plan[d]) DB.plan[d] = [];
+  DB.plan[d].push({type: t, text: txt});
+  planSubjCustom.value = "";
+  planSubj.selectedIndex = 0;
+  togglePlanCustomInput();
+  saveDB();
+}
+function delPlan(day, idx){ DB.plan[day].splice(idx,1); saveDB(); }
+
+function uploadSchedImg(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){ DB.schedImg = ev.target.result; saveDB("تم تحديث صورة الجدول الأسبوعي"); };
+  reader.readAsDataURL(file);
+}
+function saveSchedUrl(){
+  const u = schedUrl.value.trim(); if(!u) return;
+  DB.schedImg = u; schedUrl.value = ""; saveDB("تم حفظ رابط صورة الجدول");
+}
+function clearSchedImg(){ DB.schedImg = ""; saveDB(); }
+
+function saveMaterial(){
+  const subj = pdfSubj.value, sec = pdfSec.value, key = subj + "|" + sec;
+  const isUpload = (sec === "ملف الواجبات المطلوبة" || sec === "ملف التقرير");
+
+  if(!isUpload){
+    const url = pdfUrl.value.trim();
+    if(!url) return alert("أدخل رابط المادة أولاً");
+    DB.materials[key] = { mode: "link", url };
+    pdfUrl.value = "";
+    saveDB("تم حفظ رابط المادة");
+  } else {
+    const file = matFile.files[0];
+    if(!file) return alert("اختر ملفاً أو صورة من الكمبيوتر أولاً");
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      DB.materials[key] = { mode: "file", name: file.name, mime: file.type, dataUrl: ev.target.result };
+      matFile.value = "";
+      saveDB("تم رفع الملف بنجاح: " + file.name);
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function clearMaterial(){
+  delete DB.materials[pdfSubj.value + "|" + pdfSec.value];
+  saveDB("تم حذف المرفق");
+}
+
+function setView(viewName){
+  currentView = viewName;
+  homeView.style.display = viewName === "home" ? "block" : "none";
+  newsView.style.display = viewName === "news" ? "block" : "none";
+  sportsView.style.display = viewName === "sports" ? "block" : "none";
+  warningsView.style.display = viewName === "warnings" ? "block" : "none";
+  subjectView.style.display = viewName === "subject" ? "block" : "none";
+}
+
+function showHome(){ currentSubject = null; setView("home"); }
+function openNews(){ currentSubject = null; setView("news"); renderNews(); }
+function openSports(){ currentSubject = null; setView("sports"); renderSports(); }
+function openWarnings(){ currentSubject = null; setView("warnings"); renderWarnings(); }
+function selectWarningTab(tab){ currentWarningTab = tab; renderWarnings(); }
+
+function openSubject(name){
+  currentSubject = name;
+  if(!DB.trackers[name]) DB.trackers[name] = defaultSubjectTracker();
+  setView("subject");
+  subTitle.textContent = name;
+  renderSubjectTracker();
+  renderSubjectSections();
+}
+
+function setQuizStatus(idx, val){
+  if(!isAdmin || !currentSubject) return;
+  DB.trackers[currentSubject].quizzes[idx].done = (val === "true");
+  saveDB();
+}
+function addExtraQuiz(){
+  if(!isAdmin || !currentSubject) return;
+  const tr = DB.trackers[currentSubject];
+  const names = ["الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
+  const nextIdx = tr.quizzes.length - 3;
+  const label = nextIdx >= 0 && nextIdx < names.length ? `الكوز ${names[nextIdx]}` : `الكوز رقم ${tr.quizzes.length + 1}`;
+  tr.quizzes.push({ name: label, done: false });
+  saveDB();
+}
+function removeExtraQuiz(idx){
+  if(!isAdmin || !currentSubject || idx < 3) return;
+  DB.trackers[currentSubject].quizzes.splice(idx, 1);
+  saveDB();
+}
+function toggleAssignment(idx, checked){
+  if(!isAdmin || !currentSubject) return;
+  DB.trackers[currentSubject].assignments[idx] = checked;
+  saveDB();
+}
+function toggleReport(checked){
+  if(!isAdmin || !currentSubject) return;
+  DB.trackers[currentSubject].reportDone = checked;
+  saveDB();
+}
+function toggleMidterm(checked){
+  if(!isAdmin || !currentSubject) return;
+  DB.trackers[currentSubject].midtermDone = checked;
+  saveDB();
+}
+
+function renderNews(){
+  newsPageTitle.textContent = `الأخبار (${DB.news.length})`;
+  newsList.innerHTML = DB.news.length
+    ? DB.news.map((n, i) => `
+        <div class="news-card">
+          ${n.img ? `<img src="${n.img}" alt="صورة الخبر" class="news-img">` : ""}
+          <div class="news-body">
+            <div class="news-desc">${n.desc}</div>
+            <div class="news-foot">
+              <span>${n.date || ""}</span>
+              ${isAdmin ? `<button class="btn-r" onclick="delNews(${i})">حذف الخبر</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("")
+    : `<div style="color:var(--muted)">لا توجد أخبار منشورة حالياً.</div>`;
+}
+
+function renderSports(){
+  sportNameDisplay.textContent = DB.sports.nextEvent || "بطولة القسم لكرة القدم";
+  sportDateDisplay.textContent = DB.sports.dateText || "قريباً";
+  const items = DB.sports.items || [];
+  sportsList.innerHTML = items.length
+    ? items.map((it, i) => {
+        const isImg = (it.mime || "").startsWith("image/");
+        return `<div class="notice-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong>${it.caption}</strong>
+            ${isAdmin ? `<button class="btn-r" onclick="delSportItem(${i})">حذف</button>` : ""}
+          </div>
+          ${it.dataUrl && isImg ? `<img src="${it.dataUrl}" alt="${it.caption}" class="notice-img">` : ""}
+          ${it.dataUrl && !isImg ? `<a class="pdf-link" href="${it.dataUrl}" download="${it.fileName}">تحميل الملف (${it.fileName})</a>` : ""}
+        </div>`;
+      }).join("")
+    : `<div style="color:var(--muted)">لا توجد صور أو إعلانات إضافية للنشاطات الرياضية حالياً.</div>`;
+}
+
+function renderWarnings(){
+  btnWarnInitial.classList.toggle("active", currentWarningTab === "initial");
+  btnWarnFinal.classList.toggle("active", currentWarningTab === "final");
+  warnTabTitle.textContent = currentWarningTab === "initial" ? "صور الإنذار الأولي" : "صور الإنذار النهائي";
+
+  const items = DB.warnings[currentWarningTab] || [];
+  warningsList.innerHTML = items.length
+    ? items.map((it, i) => {
+        const isImg = (it.mime || "").startsWith("image/");
+        return `<div class="notice-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong>${it.caption}</strong>
+            ${isAdmin ? `<button class="btn-r" onclick="delWarningItem('${currentWarningTab}', ${i})">حذف</button>` : ""}
+          </div>
+          ${it.dataUrl && isImg ? `<img src="${it.dataUrl}" alt="${it.caption}" class="notice-img">` : ""}
+          ${it.dataUrl && !isImg ? `<a class="pdf-link" href="${it.dataUrl}" download="${it.fileName}">تحميل الملف (${it.fileName})</a>` : ""}
+        </div>`;
+      }).join("")
+    : `<div style="color:var(--muted)">لا توجد صور مضافة في هذا القسم حالياً.</div>`;
+}
+
+function renderSubjectTracker(){
+  if(!currentSubject) return;
+  const tr = DB.trackers[currentSubject];
+  addQuizBtn.style.display = isAdmin ? "inline-block" : "none";
+
+  const quizCards = tr.quizzes.map((q, i) => `
+    <div class="t-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+        <span class="t-label">${q.name}</span>
+        ${isAdmin && i >= 3 ? `<button class="btn-r" style="padding:2px 6px;font-size:0.75rem" onclick="removeExtraQuiz(${i})">×</button>` : ""}
+      </div>
+      ${isAdmin
+        ? `<select onchange="setQuizStatus(${i}, this.value)">
+             <option value="false" ${!q.done ? "selected" : ""}>لم يُمتحن</option>
+             <option value="true" ${q.done ? "selected" : ""}>تم امتحانه</option>
+           </select>`
+        : `<span class="status-pill ${q.done ? "st-done" : "st-pending"}">${q.done ? "تم امتحانه" : "لم يُمتحن"}</span>`
+      }
+    </div>
+  `).join("");
+
+  const assignCards = tr.assignments.map((done, i) => `
+    <div class="t-card">
+      <span class="t-label">واجب ${i + 1}</span>
+      <label class="check-row">
+        <input type="checkbox" ${done ? "checked" : ""} ${!isAdmin ? "disabled" : ""} onchange="toggleAssignment(${i}, this.checked)">
+        <span>${done ? "تم التسليم" : "لم يُسلّم"}</span>
+      </label>
+    </div>
+  `).join("");
+
+  const reportCard = `
+    <div class="t-card">
+      <span class="t-label">التقرير</span>
+      <label class="check-row">
+        <input type="checkbox" ${tr.reportDone ? "checked" : ""} ${!isAdmin ? "disabled" : ""} onchange="toggleReport(this.checked)">
+        <span>${tr.reportDone ? "تم التسليم" : "لم يُسلّم"}</span>
+      </label>
+    </div>
+  `;
+
+  const midtermCard = `
+    <div class="t-card">
+      <span class="t-label">امتحان المد</span>
+      <label class="check-row">
+        <input type="checkbox" ${tr.midtermDone ? "checked" : ""} ${!isAdmin ? "disabled" : ""} onchange="toggleMidterm(this.checked)">
+        <span>${tr.midtermDone ? "تم امتحانه" : "لم يُمتحن"}</span>
+      </label>
+    </div>
+  `;
+
+  trackerStrip.innerHTML = quizCards + assignCards + reportCard + midtermCard;
+}
+
+function renderSubjectSections(){
+  if(!currentSubject) return;
+  sectionsList.innerHTML = SECTIONS.map(sec => {
+    const item = DB.materials[currentSubject + "|" + sec];
+    let content = `<span style="color:var(--muted)">لم يُضف ملف أو رابط بعد</span>`;
+
+    if(item && item.mode === "link" && item.url){
+      content = `<a class="pdf-link" href="${item.url}" target="_blank" rel="noopener">فتح رابط المادة</a>`;
+    } else if(item && item.mode === "file" && item.dataUrl){
+      const isImg = (item.mime || "").startsWith("image/");
+      content = `
+        <div style="margin-top:6px;color:var(--text);font-size:0.9rem">الملف المرفوع: <strong>${item.name}</strong></div>
+        <a class="pdf-link" href="${item.dataUrl}" download="${item.name}">تحميل الملف</a>
+        ${isImg ? `<img src="${item.dataUrl}" alt="${item.name}" class="file-preview-img">` : ""}
+      `;
+    }
+
+    return `<div class="box" style="margin:8px 0"><strong>${sec}</strong><br>${content}</div>`;
+  }).join("");
+}
+
+function badgeClass(t){
+  if(t==="ورشة") return "b-workshop";
+  if(t==="ندوة") return "b-seminar";
+  if(t==="مسابقة برمجية") return "b-comp";
+  if(t==="سفرة علمية") return "b-trip";
+  if(t==="نشاط رياضي") return "b-sport";
+  if(t==="عاجل") return "b-urgent";
+  return "b-general";
+}
+function planTagClass(t){
+  if(t==="امتحان كوز") return "p-quiz";
+  if(t==="امتحان مد") return "p-mid";
+  if(t==="تسليم واجب") return "p-hw";
+  if(t==="تسليم تقرير") return "p-rep";
+  return "p-quiz";
+}
+
+function render(){
+  const prevPlanSubj = planSubj.value;
+  planSubj.innerHTML =
+    SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join("") +
+    `<option value="__custom__">أخرى (كتابة يدوية)</option>`;
+  if(prevPlanSubj) planSubj.value = prevPlanSubj;
+  togglePlanCustomInput();
+
+  pdfSubj.innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join("");
+  toggleMaterialInput();
+
+  annTitle.textContent = `التبليغات اليومية والورش والندوات والنشاطات (${DB.ann.length})`;
+  annList.innerHTML = DB.ann.length ? DB.ann.map((a,i) => `
+    <div class="plan-item">
+      <div><span class="badge ${badgeClass(a.type)}">${a.type}</span> ${a.text}</div>
+      ${isAdmin ? `<button class="btn-r" onclick="delAnn(${i})">حذف</button>` : ""}
+    </div>
+  `).join("") : "<div style='color:var(--muted)'>لا توجد تبليغات حالياً.</div>";
+
+  planGrid.innerHTML = DAYS.map(d => {
+    const items = DB.plan[d] || [];
+    return `<div class="day-card">
+      <h3>${d}</h3>
+      ${items.length ? items.map((it, idx) => `
+        <div class="day-item">
+          <span><span class="p-tag ${planTagClass(it.type)}">${it.type}</span> ${it.text}</span>
+          ${isAdmin ? `<button class="btn-r" onclick="delPlan('${d}', ${idx})">×</button>` : ""}
+        </div>
+      `).join("") : `<div style="text-align:center;color:#64748b;font-size:0.85rem">لا يوجد</div>`}
+    </div>`;
+  }).join("");
+
+  weekImgBox.innerHTML = DB.schedImg
+    ? `<img src="${DB.schedImg}" alt="الجدول الأسبوعي" class="schedule-img">`
+    : `لم تُرفع صورة للجدول الأسبوعي بعد (يمكنك رفعها من وضع الإدارة).`;
+
+  subjectsGrid.innerHTML = SUBJECTS.map(s => `
+    <div class="subj">
+      <h3>${s}</h3>
+      <button class="sec-btn" onclick="openSubject('${s}')">دخول إلى الملفات الأربعة <span>←</span></button>
+    </div>
+  `).join("");
+
+  if(currentView === "news") renderNews();
+  if(currentView === "sports") renderSports();
+  if(currentView === "warnings") renderWarnings();
+  if(currentView === "subject" && currentSubject){
+    renderSubjectTracker();
+    renderSubjectSections();
+  }
+}
+render();
+</script>
+</body>
+</html>
